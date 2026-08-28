@@ -1,4 +1,5 @@
 import { useState, useRef } from "react";
+import RecipeCard from "./RecipeCard";
 import "./App.css";
 
 function App() {
@@ -43,23 +44,42 @@ function App() {
   };
 
   return (
-    <div className="app">
-      <h1>Fridge to Recipe</h1>
-      <textarea
-        value={ingredientsInput}
-        onChange={(e) => setIngredientsInput(e.target.value)}
-        placeholder="e.g. eggs, tomato, onion, cheese"
-        rows={3}
-      />
-      <button
-        onClick={handleSubmit}
-        disabled={status === "loading" || ingredientsInput.trim() === ""}
-      >
-        {status === "loading" ? "Cooking up ideas..." : "Get Recipe"}
-      </button>
-      <pre>{JSON.stringify({ status, recipe, errorMessage }, null, 2)}</pre>
-    </div>
-  );
+  <div className="app">
+    <h1>Fridge to Recipe</h1>
+
+    <textarea
+      value={ingredientsInput}
+      onChange={(e) => setIngredientsInput(e.target.value)}
+      placeholder="e.g. eggs, tomato, onion, cheese"
+      rows={3}
+    />
+    <button
+      onClick={handleSubmit}
+      disabled={status === "loading" || ingredientsInput.trim() === ""}
+    >
+      {status === "loading" ? "Cooking up ideas..." : "Get Recipe"}
+    </button>
+
+    {status === "loading" && (
+      <p className="loading-text">Generating your recipe...</p>
+    )}
+
+    {status === "error" && (
+      <div className="error-box">
+        <p>{errorMessage}</p>
+        <button onClick={handleSubmit}>Retry</button>
+      </div>
+    )}
+
+    {status === "idle" && (
+      <p className="empty-text">Enter ingredients above to get a recipe.</p>
+    )}
+
+    {status === "success" && recipe && (
+      <RecipeCard recipe={recipe} />
+    )}
+  </div>
+);
 }
 
 export default App;
