@@ -45,6 +45,7 @@ function App() {
 
   return (
   <div className="app">
+  <div className="eyebrow">AI Recipe Generator</div>
     <h1>Fridge to Recipe</h1>
 
     <textarea
