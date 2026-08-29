@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import RecipeCard from "./RecipeCard";
 import "./App.css";
 
@@ -8,6 +8,23 @@ function App() {
   const [status, setStatus] = useState("idle"); // idle | loading | success | error
   const [errorMessage, setErrorMessage] = useState("");
   const requestIdRef = useRef(0);
+
+  const [darkMode, setDarkMode] = useState(() => {
+    const saved = localStorage.getItem("darkMode");
+    return saved ? JSON.parse(saved) : false;
+  });
+
+  const toggleDarkMode = () => {
+    setDarkMode((prev) => {
+      const next = !prev;
+      localStorage.setItem("darkMode", JSON.stringify(next));
+      return next;
+    });
+  };
+
+  useEffect(() => {
+  document.body.classList.toggle("dark", darkMode);
+}, [darkMode]);
 
   const handleSubmit = async () => {
     const currentRequestId = ++requestIdRef.current;
@@ -43,42 +60,53 @@ function App() {
     }
   };
 
-  return (
-  <div className="app">
-  <div className="eyebrow">AI Recipe Generator</div>
+ return (
+  <div className={`app ${darkMode ? "dark" : ""}`}>
+    <div className="top-bar">
+      <div className="eyebrow">AI Recipe Generator</div>
+      <button className="theme-toggle" onClick={toggleDarkMode}>
+        {darkMode ? "☀️ Light" : "🌙 Dark"}
+      </button>
+    </div>
     <h1>Fridge to Recipe</h1>
 
-    <textarea
-      value={ingredientsInput}
-      onChange={(e) => setIngredientsInput(e.target.value)}
-      placeholder="e.g. eggs, tomato, onion, cheese"
-      rows={3}
-    />
-    <button
-      onClick={handleSubmit}
-      disabled={status === "loading" || ingredientsInput.trim() === ""}
-    >
-      {status === "loading" ? "Cooking up ideas..." : "Get Recipe"}
-    </button>
+    <div className="content-grid">
+      <div className="left-panel">
+        <textarea
+          value={ingredientsInput}
+          onChange={(e) => setIngredientsInput(e.target.value)}
+          placeholder="e.g. eggs, tomato, onion, cheese"
+          rows={3}
+        />
+        <button
+          onClick={handleSubmit}
+          disabled={status === "loading" || ingredientsInput.trim() === ""}
+        >
+          {status === "loading" ? "Cooking up ideas..." : "Get Recipe"}
+        </button>
 
-    {status === "loading" && (
-      <p className="loading-text">Generating your recipe...</p>
-    )}
+        {status === "loading" && (
+          <p className="loading-text">Generating your recipe...</p>
+        )}
 
-    {status === "error" && (
-      <div className="error-box">
-        <p>{errorMessage}</p>
-        <button onClick={handleSubmit}>Retry</button>
+        {status === "error" && (
+          <div className="error-box">
+            <p>{errorMessage}</p>
+            <button onClick={handleSubmit}>Retry</button>
+          </div>
+        )}
+
+        {status === "idle" && (
+          <p className="empty-text">Enter ingredients above to get a recipe.</p>
+        )}
       </div>
-    )}
 
-    {status === "idle" && (
-      <p className="empty-text">Enter ingredients above to get a recipe.</p>
-    )}
-
-    {status === "success" && recipe && (
-      <RecipeCard recipe={recipe} />
-    )}
+      <div className="right-panel">
+        {status === "success" && recipe && (
+          <RecipeCard recipe={recipe} />
+        )}
+      </div>
+    </div>
   </div>
 );
 }
