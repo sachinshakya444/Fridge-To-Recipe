@@ -1,16 +1,50 @@
-# React + Vite
+# Fridge to Recipe
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A small React app that takes a list of ingredients and generates a structured, 
+interactive recipe using Google's Gemini AI — not a chatbot, the AI returns 
+structured JSON that the app parses into an interactive card with a servings 
+scaler and checklist steps.
 
-Currently, two official plugins are available:
+## Setup
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+1. Clone the repo: `git clone https://github.com/sachinshakya444/Fridge-To-Recipe`
+2. Install dependencies: `npm install`
+3. Get a free Gemini API key from https://aistudio.google.com/apikey
+4. Create a `.env` file in the root with:
+   GEMINI_API_KEY=your_key_here
+5. Install Vercel CLI globally: `npm install -g vercel`
+6. Run locally: `npm start` (runs `vercel dev` under the hood)
+7. Open `http://localhost:3000`
 
-## React Compiler
+## How It Works
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- User types a free-form list of ingredients into a textarea
+- On submit, the frontend calls a Vercel serverless function (`/api/recipe`)
+- The backend calls Gemini with a JSON schema (`responseSchema`) that forces 
+  structured output: title, servings, ingredients (name + quantity), and steps
+- The backend parses and validates the JSON before sending it to the frontend
+- The frontend renders it as an interactive card: servings can be scaled up/down 
+  (ingredient quantities scale proportionally), and each step has a checkbox
 
-## Expanding the ESLint configuration
+## AI Usage Note
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+I used Claude to help design the error-handling architecture 
+(separating API-call failures, JSON parse failures, and shape-validation 
+failures into distinct try/catch blocks), the race-condition protection 
+pattern using useRef, and the servings-scaling regex logic. I wrote and 
+understood every line, and modified the code to fit my own structure/naming 
+as I built it.
+
+## Known Limitations
+
+- Servings scaling uses a regex to extract the leading number from quantity 
+  strings (e.g. "3 large" → scales the 3). Non-numeric quantities like "a pinch" 
+  or "to taste" don't scale.
+- No input validation on ingredient text — nonsense input (e.g. random characters) 
+  will still produce a recipe-shaped response from the AI, since the schema 
+  forces a structured output regardless of input quality.
+- No session persistence — refreshing the page loses the current recipe.
+
+## Time Spent
+
+8-9 hours
