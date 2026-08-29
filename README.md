@@ -45,6 +45,15 @@ as I built it.
   forces a structured output regardless of input quality.
 - No session persistence — refreshing the page loses the current recipe.
 
+# Fridge to Recipe
+
+**Live demo:** https://fridgetorecipe-lac.vercel.app/
+
+A small React app that takes a list of ingredients and generates a structured, 
+interactive recipe using Google's Gemini AI — not a chatbot, the AI returns 
+structured JSON that the app parses into an interactive card with a servings 
+scaler and checklist steps.
+
 ## Time Spent
 
 8-9 hours
